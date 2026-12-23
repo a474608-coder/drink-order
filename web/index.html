@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日安牧場飲品｜線上團購點餐系統</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 頂部扁平化綠白黃導覽列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <canvas id="brandCanvas" class="brand-canvas" width="112" height="112" aria-label="品牌動畫徽章"></canvas>
+        <div>
+          <h1 class="brand-title">日安牧場飲品｜線上點餐系統</h1>
+          <p class="brand-subtitle">Google 試算表 Apps Script 雲端同步團購平台</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="connectionBadge" class="status-badge" title="設定 Google Apps Script Web App 網址">
+          <span class="status-dot"></span>
+          <span id="connectionText">展示模式（點擊設定試算表）</span>
+        </button>
+
+        <button type="button" id="soundToggleBtn" class="icon-btn is-active" title="切換 Web Audio 合成音效">
+          <span id="soundIconSlot"></span>
+          <span id="soundToggleLabel">音效開</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-layout">
+    <!-- 左側主內容區 -->
+    <section>
+      <div class="view-switcher" role="tablist">
+        <button type="button" id="tabMenuBtn" class="view-tab-btn is-active" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+          </svg>
+          飲料菜單點餐
+        </button>
+        <button type="button" id="tabOrdersBtn" class="view-tab-btn" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          團購訂單紀錄
+        </button>
+      </div>
+
+      <!-- 菜單檢視 -->
+      <div id="menuViewSection">
+        <div class="toolbar-card">
+          <div class="search-filter-row">
+            <div class="search-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input type="search" id="searchInput" class="search-input" placeholder="搜尋飲品名稱或分類（例如：抹茶、鮮奶、烏龍）">
+            </div>
+
+            <button type="button" id="filterColdBtn" class="filter-chip">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
+              </svg>
+              冷飲限定
+            </button>
+
+            <button type="button" id="filterCaffeineBtn" class="filter-chip">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+              </svg>
+              無咖啡因
+            </button>
+          </div>
+
+          <div id="categoryTabs" class="category-tabs"></div>
+        </div>
+
+        <div class="menu-section-header">
+          <span id="menuCountLabel" class="menu-count">共 45 項飲品</span>
+        </div>
+
+        <div id="drinksGrid" class="drinks-grid"></div>
+
+        <!-- 加料與糖冰參考說明 -->
+        <div class="legend-bar">
+          <div class="legend-block">
+            <h4>加料 10 元</h4>
+            <p>珍珠 ／ 仙草凍 ／ 綠茶凍</p>
+          </div>
+          <div class="legend-block">
+            <h4>加料 15 元（冷飲限定）</h4>
+            <p>脆啵啵球 ／ 蜂蜜黑糖粉粿</p>
+          </div>
+          <div class="legend-block">
+            <h4>糖量與冰量選項</h4>
+            <p>糖量：正常糖・少糖・半糖・微糖・無糖<br>冰量：正常・少冰・微冰・去冰・溫・熱</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 團購訂單紀錄檢視 -->
+      <div id="ordersViewSection" class="hidden">
+        <div class="orders-board">
+          <div class="orders-board-header">
+            <div>
+              <h2 class="orders-board-title">近期團購訂單紀錄</h2>
+              <p id="ordersModeHint" style="margin:4px 0 0;font-size:0.84rem;color:var(--text-muted);"></p>
+            </div>
+            <button type="button" id="refreshOrdersBtn" class="secondary-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>
+              </svg>
+              重新整理
+            </button>
+          </div>
+          <div class="orders-table-wrap">
+            <table class="orders-table">
+              <thead>
+                <tr>
+                  <th>訂購人</th>
+                  <th>訂購內容摘要</th>
+                  <th>杯數</th>
+                  <th>總金額</th>
+                  <th>時間</th>
+                  <th>狀態</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側購物車與結帳區 -->
+    <aside id="cartPanel" class="cart-panel" aria-label="購物車與送出訂單">
+      <div class="cart-header">
+        <h2 class="cart-header-title">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.5L21 8H7"/>
+          </svg>
+          我的訂購清單
+          <span id="cartCountPill" class="cart-count-pill">0 杯</span>
+        </h2>
+        <button type="button" id="clearCartBtn" class="cart-clear-btn hidden">清空</button>
+      </div>
+
+      <div class="cart-body">
+        <div id="cartItemsContainer" class="cart-items"></div>
+
+        <form id="orderForm" class="order-form">
+          <div class="form-field">
+            <label for="customerNameInput">訂購人姓名 *</label>
+            <input type="text" id="customerNameInput" class="form-input" placeholder="請輸入您的名字或暱稱" required>
+          </div>
+
+          <div class="form-field">
+            <label for="departmentInput">部門 ／ 分機 ／ 備註（選填）</label>
+            <input type="text" id="departmentInput" class="form-input" placeholder="例如：研發部 #123">
+          </div>
+
+          <div class="cart-total-row">
+            <span class="cart-total-label">應付總金額</span>
+            <span id="cartTotalAmount" class="cart-total-amount">$0</span>
+          </div>
+
+          <button type="submit" id="submitOrderBtn" class="submit-order-btn" disabled>
+            送出訂單並儲存至試算表
+          </button>
+        </form>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 手機版底部購物車摘要列 -->
+  <div class="mobile-cart-bar">
+    <span id="mobileCartSummary" style="font-weight:800;">0 杯｜$0</span>
+    <button type="button" id="mobileCartGoBtn" class="mobile-cart-go-btn">查看清單與結帳</button>
+  </div>
+
+  <!-- 飲品客製化彈窗 -->
+  <div id="drinkModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drinkModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="drinkModalTitle" class="modal-title">飲品客製化</h2>
+        <button type="button" id="closeDrinkModalBtn" class="modal-close-btn" aria-label="關閉">✕</button>
+      </div>
+      <div id="drinkModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Google Apps Script 連線設定彈窗 -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card is-compact">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle" class="modal-title">Google 試算表後端連線設定</h2>
+        <button type="button" id="closeSettingsModalBtn" class="modal-close-btn" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="gasUrlInput">Google Apps Script Web App 部署網址（.../exec）</label>
+          <input type="url" id="gasUrlInput" class="form-input" placeholder="https://script.google.com/macros/s/xxxxxx/exec">
+        </div>
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+          <button type="button" id="saveGasUrlBtn" class="confirm-add-btn">儲存並連接試算表</button>
+          <button type="button" id="useDemoModeBtn" class="secondary-btn">改用本機展示模式</button>
+        </div>
+        <div class="guide-box">
+          <strong>前後端分離部署步驟：</strong>
+          <ol>
+            <li>建立新的 Google 試算表，點選上方「擴充功能 → Apps Script」。</li>
+            <li>將 <code>gas/Code.gs</code> 與 <code>gas/appsscript.json</code> 貼入專案並儲存。</li>
+            <li>點選「部署 → 新增部署 → 網頁應用程式」，執行身分選「我」，存取權選「所有人」。</li>
+            <li>複製產生的 <code>/exec</code> 網址貼入上方欄位即可即時儲存訂單至試算表！</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 訂單成功收據彈窗 -->
+  <div id="receiptModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+    <div class="modal-card is-compact">
+      <div class="modal-header">
+        <h2 id="receiptModalTitle" class="modal-title">點餐完成！</h2>
+        <button type="button" id="closeReceiptModalBtn" class="modal-close-btn" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="receiptContent"></div>
+        <button type="button" id="receiptDoneBtn" class="confirm-add-btn" style="width:100%;">太好了，繼續點餐</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知容器 -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- 模組化前端腳本（零外部依賴） -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/menuData.js"></script>
+  <script defer src="js/models.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/canvasVisualizer.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/controller.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
